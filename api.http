@@ -1,0 +1,28 @@
+GET http://localhost:8080/api/users
+
+###
+
+GET http://localhost:8080/api/users/5108be15-c49c-43cf-9674-52321474ffce
+
+###
+POST http://localhost:8080/api/users
+content-type: application/json
+
+{
+  "first_name": "John",
+  "last_name": "Doe",
+  "biography": "A software developer."
+}
+
+###
+PUT http://localhost:8080/api/users/5108be15-c49c-43cf-9674-52321474ffce
+content-type: application/json
+
+{
+  "first_name": "Jane",
+  "last_name": "Doe",
+  "biography": "An experienced software developer."
+}
+
+###
+DELETE http://localhost:8080/api/users/e7e92b19-69a3-4132-9011-aecb47909ec6
