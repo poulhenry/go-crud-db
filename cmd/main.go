@@ -10,7 +10,6 @@ import (
 
 func main() {
 	r := chi.NewRouter()
-
 	db := store.NewDB()
 
 	r.Group(func(r chi.Router) {

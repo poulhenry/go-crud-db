@@ -2,20 +2,20 @@ GET http://localhost:8080/api/users
 
 ###
 
-GET http://localhost:8080/api/users/5108be15-c49c-43cf-9674-52321474ffce
+GET http://localhost:8080/api/users/f701e8b4-4b7c-4490-ad4f-a34c9ee40a7b
 
 ###
 POST http://localhost:8080/api/users
 content-type: application/json
 
 {
-  "first_name": "John",
+  "first_name": "Ane",
   "last_name": "Doe",
   "biography": "A software developer."
 }
 
 ###
-PUT http://localhost:8080/api/users/5108be15-c49c-43cf-9674-52321474ffce
+PUT http://localhost:8080/api/users/4a3b62e5-149c-4c3d-8b33-81b700a448db
 content-type: application/json
 
 {
@@ -25,4 +25,5 @@ content-type: application/json
 }
 
 ###
-DELETE http://localhost:8080/api/users/e7e92b19-69a3-4132-9011-aecb47909ec6
+DELETE http://localhost:8080/api/users/a8228189-bfb9-4929-8fcc-46a7e2ad664c
+content-type: application/json

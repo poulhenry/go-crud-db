@@ -1,56 +1,80 @@
 package store
 
 import (
+	"log"
+
 	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
+	_ "github.com/lib/pq"
 	"github.com/poulhenry/go-crud-memory/internal/models"
 )
 
-type DB struct {
-	users map[uuid.UUID]models.User
+var schema = `
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL,
+    biography TEXT NOT NULL
+);
+`
+
+func NewDB() *sqlx.DB {
+	db, err := sqlx.Connect("postgres", "host=localhost port=5432 user=postgres password=postgres dbname=gocrud sslmode=disable")
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	db.MustExec(schema)
+
+	return db
 }
 
-func NewDB() *DB {
-	return &DB{
-		users: make(map[uuid.UUID]models.User),
-	}
-}
+func FindAllUsers(db *sqlx.DB) []models.User {
+	users := []models.User{}
 
-func FindAllUsers(db *DB) []models.User {
-	users := make([]models.User, 0, len(db.users))
-
-	for _, user := range db.users {
-		users = append(users, user)
-	}
+	db.Select(&users, "SELECT * FROM users ORDER BY id ASC")
 
 	return users
 }
 
-func FindUserByID(db *DB, id uuid.UUID) (models.User, bool) {
-	user, exists := db.users[id]
+func FindUserByID(db *sqlx.DB, id uuid.UUID) (models.User, bool) {
+	user := models.User{}
 
-	return user, exists
-}
-
-func AddUser(db *DB, user models.User) {
-	db.users[user.ID] = user
-}
-
-func UpdateUser(db *DB, user models.User) bool {
-	_, exists := db.users[user.ID]
-
-	if exists {
-		db.users[user.ID] = user
+	if err := db.Get(&user, "SELECT * FROM users WHERE id=$1", id); err != nil {
+		return user, false
 	}
 
-	return exists
+	return user, true
 }
 
-func DeleteUser(db *DB, id uuid.UUID) bool {
-	_, exists := db.users[id]
+func AddUser(db *sqlx.DB, user *models.User) error {
+	query := `
+		INSERT INTO users (id, first_name, last_name, biography) 
+		VALUES (:id, :first_name, :last_name, :biography)
+	`
 
-	if exists {
-		delete(db.users, id)
+	_, err := db.NamedExec(query, user)
+
+	return err
+}
+
+func UpdateUser(db *sqlx.DB, user models.User) bool {
+	query := `
+			UPDATE users
+			SET first_name = :first_name,
+			    last_name  = :last_name,
+			    biography  = :biography
+			WHERE id = :id
+		`
+	if _, err := db.NamedExec(query, user); err != nil {
+		return false
 	}
 
-	return exists
+	return true
+}
+
+func DeleteUser(db *sqlx.DB, id uuid.UUID) error {
+	_, err := db.Exec(`DELETE FROM users WHERE id = $1`, id)
+
+	return err
 }
